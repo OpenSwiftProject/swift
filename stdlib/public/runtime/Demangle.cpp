@@ -548,9 +548,11 @@ swift::_swift_buildDemanglingForMetadata(const Metadata *type,
   case MetadataKind::ForeignReferenceType:
     return _buildDemanglingForNominalType(type, Dem);
   case MetadataKind::ObjCClassWrapper: {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
     auto objcWrapper = static_cast<const ObjCClassWrapperMetadata *>(type);
-    const char *className = class_getName(objcWrapper->getObjCClassObject());
+    const char *className = class_getName(
+        reinterpret_cast<Class>(const_cast<
+            TargetClassMetadataObjCInterop<InProcess> *>(objcWrapper->Class)));
     
     auto module = Dem.createNode(Node::Kind::Module, MANGLING_MODULE_OBJC);
     auto node = Dem.createNode(Node::Kind::Class);

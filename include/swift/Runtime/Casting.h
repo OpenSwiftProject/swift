@@ -73,7 +73,7 @@ swift_dynamicCastClassUnconditional(const void *object,
                                     const ClassMetadata *targetType,
                                     const char *file, unsigned line, unsigned column);
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
 /// Checked Objective-C-style dynamic cast to a class type.
 ///
 /// \param object The object to cast, or nil.
@@ -85,6 +85,7 @@ SWIFT_RUNTIME_EXPORT
 const void *
 swift_dynamicCastObjCClass(const void *object, const ClassMetadata *targetType);
 
+#if SWIFT_OBJC_INTEROP
 /// Checked dynamic cast to a foreign class type.
 ///
 /// \param object The object to cast, or nil.
@@ -96,6 +97,7 @@ SWIFT_RUNTIME_EXPORT
 const void *
 swift_dynamicCastForeignClass(const void *object,
                               const ForeignClassMetadata *targetType);
+#endif
 
 /// Unconditional, checked, Objective-C-style dynamic cast to a class
 /// type.
@@ -118,6 +120,7 @@ swift_dynamicCastObjCClassUnconditional(const void *object,
                                         const ClassMetadata *targetType,
                                         const char *file, unsigned line, unsigned column);
 
+#if SWIFT_OBJC_INTEROP
 /// Unconditional, checked dynamic cast to a foreign class type.
 ///
 /// \param object The object to cast, or nil.
@@ -134,6 +137,7 @@ swift_dynamicCastForeignClassUnconditional(
   const void *object,
   const ForeignClassMetadata *targetType,
   const char *file, unsigned line, unsigned column);
+#endif
 #endif
 
 /// Checked dynamic cast of a class instance pointer to the given type.
@@ -178,7 +182,7 @@ const Metadata *
 swift_dynamicCastMetatypeUnconditional(const Metadata *sourceType,
                                        const Metadata *targetType,
                                        const char *file, unsigned line, unsigned column);
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
 SWIFT_RUNTIME_EXPORT
 const ClassMetadata *
 swift_dynamicCastObjCClassMetatype(const ClassMetadata *sourceType,

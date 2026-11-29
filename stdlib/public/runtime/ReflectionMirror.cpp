@@ -921,6 +921,20 @@ auto call(OpaqueValue *passedValue, const Metadata *T, const Metadata *passedTyp
   };
   
   auto callClass = [&] {
+#if SWIFT_GNUSTEP_OBJC_INTEROP
+    if (passedType == nullptr) {
+      auto object = *reinterpret_cast<HeapObject *const *>(value);
+      passedType = swift_getObjectType(object);
+    }
+    if (isa<ObjCClassWrapperMetadata>(passedType)) {
+      // Imported classes have no Swift field descriptors. Report an opaque
+      // class mirror, rather than interpreting GNUstep class data as metadata.
+      struct GNUstepClassImpl : OpaqueImpl {
+        char displayStyle() override { return 'c'; }
+      } impl;
+      return call(&impl);
+    }
+#endif
     if (passedType == nullptr) {
       // Get the runtime type of the object.
       const void *obj = *reinterpret_cast<const void * const *>(value);

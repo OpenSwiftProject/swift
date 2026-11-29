@@ -83,11 +83,11 @@ uintptr_t swift::swift_isaMask = SWIFT_ISA_MASK;
 #endif
 
 const ClassMetadata *swift::_swift_getClass(const void *object) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
   if (!isObjCTaggedPointer(object))
     return _swift_getClassOfAllocated(object);
   return reinterpret_cast<const ClassMetadata*>(
-    object_getClass(id_const_cast(object)));
+    object_getClass(reinterpret_cast<id>(const_cast<void *>(object))));
 #else
   return _swift_getClassOfAllocated(object);
 #endif
@@ -143,6 +143,9 @@ const ClassMetadata *swift::swift_getObjCClassFromObject(HeapObject *object) {
 ///
 /// The object pointer may be a tagged pointer, but cannot be null.
 const Metadata *swift::swift_getObjectType(HeapObject *object) {
+#if SWIFT_GNUSTEP_OBJC_INTEROP
+  return gnustep::getObjectType(object);
+#else
   auto classAsMetadata = _swift_getClass(object);
 
 #if SWIFT_OBJC_INTEROP
@@ -169,6 +172,7 @@ const Metadata *swift::swift_getObjectType(HeapObject *object) {
          classAsMetadata->isTypeMetadata() &&
          !classAsMetadata->isArtificialSubclass());
   return classAsMetadata;
+#endif
 #endif
 }
 
@@ -552,7 +556,9 @@ STANDARD_OBJC_METHOD_IMPLS_FOR_SWIFT_OBJECTS
 /// Decide dynamically whether the given class uses native Swift
 /// reference-counting.
 bool swift::usesNativeSwiftReferenceCounting(const ClassMetadata *theClass) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_GNUSTEP_OBJC_INTEROP
+  return gnustep::isNativeClass(theClass);
+#elif SWIFT_OBJC_INTEROP
   if (!theClass->isTypeMetadata()) return false;
   return (theClass->getFlags() & ClassFlags::UsesSwiftRefcounting);
 #else
@@ -567,7 +573,7 @@ bool swift::usesNativeSwiftReferenceCounting(const ClassMetadata *theClass) {
 SWIFT_CC(swift) SWIFT_RUNTIME_STDLIB_SPI
 bool
 _swift_objcClassUsesNativeSwiftReferenceCounting(const Metadata *theClass) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
   // If this is ObjC wrapper metadata, the class is definitely not using
   // Swift ref-counting.
   if (isa<ObjCClassWrapperMetadata>(theClass)) return false;

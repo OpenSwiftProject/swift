@@ -95,6 +95,19 @@ defaulted_option(SwiftCore_ENABLE_LIBRARY_EVOLUTION "Generate ABI resilient runt
 
 defaulted_option(SwiftCore_ENABLE_CRASH_REPORTER_CLIENT "Enable Apple CrashReporter integration")
 defaulted_option(SwiftCore_ENABLE_OBJC_INTEROP "Enable runtime ObjC interop")
+option(SwiftCore_ENABLE_GNUSTEP_OBJC_INTEROP
+  "Support imported GNUstep ObjC classes using the native Linux Swift ABI" OFF)
+if(SwiftCore_ENABLE_GNUSTEP_OBJC_INTEROP)
+  if(SwiftCore_ENABLE_OBJC_INTEROP OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "GNUstep imported-class support requires the native Linux Swift ABI")
+  endif()
+  add_compile_definitions(
+    $<$<COMPILE_LANGUAGE:C,CXX>:SWIFT_GNUSTEP_OBJC_INTEROP=1>)
+  find_path(SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR objc/objc-arc.h REQUIRED)
+  find_library(SwiftCore_GNUSTEP_OBJC_LIBRARY objc
+    HINTS "${SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR}/../lib" REQUIRED)
+  include_directories("${SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR}")
+endif()
 defaulted_option(SwiftCore_ENABLE_TYPE_PRINTING "Enable printing type names")
 defaulted_option(SwiftCore_ENABLE_VECTOR_TYPES "Enable vector support")
 defaulted_option(SwiftCore_ENABLE_REFLECTION "Enable runtime support for mirrors and reflection support")
