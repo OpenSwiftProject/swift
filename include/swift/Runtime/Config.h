@@ -97,6 +97,16 @@
 #endif
 #endif
 
+/// Import GNUstep Objective-C classes without changing the native Linux Swift
+/// class ABI. This is deliberately separate from SWIFT_OBJC_INTEROP, which
+/// selects the Darwin-compatible Swift class layout and Foundation runtime.
+#ifndef SWIFT_GNUSTEP_OBJC_INTEROP
+#define SWIFT_GNUSTEP_OBJC_INTEROP 0
+#endif
+#if SWIFT_GNUSTEP_OBJC_INTEROP && (SWIFT_OBJC_INTEROP || !defined(__linux__))
+#error GNUstep imported-class support requires the native Linux Swift class ABI
+#endif
+
 /// Does the current Swift platform allow information other than the
 /// class pointer to be stored in the isa field?  If so, when deriving
 /// the class pointer of an object, we must apply a

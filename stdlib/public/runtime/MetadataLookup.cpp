@@ -593,7 +593,7 @@ ParsedTypeIdentity::parse(const TypeContextDescriptor *type) {
   return result;
 }
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
 /// Determine whether the two demangle trees both refer to the same
 /// Objective-C class or protocol referenced by name.
 static bool sameObjCTypeManglings(Demangle::NodePointer node1,
@@ -680,7 +680,7 @@ swift::_contextDescriptorMatchesMangling(const ContextDescriptor *context,
         equalContexts(extendedDescriptorFromNode,
                       extendedDescriptorFromDemangled);
       
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
       // If we have manglings of the same Objective-C type, the contexts match.
       if (!contextsMatch &&
           (!extendedDescriptorFromNode || !extendedDescriptorFromDemangled) &&
@@ -918,7 +918,7 @@ _searchForContextDescriptor(State &state, NodePointer node,
 static const ContextDescriptor *
 _searchTypeMetadataRecords(TypeMetadataPrivateState &T,
                            Demangle::NodePointer node) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
   // Classes in the __C module are ObjC classes. They never have a
   // nominal type descriptor, so don't bother to search for one.
   if (node && node->getKind() == Node::Kind::Class)
@@ -1923,7 +1923,7 @@ public:
 
   TypeLookupErrorOr<BuiltType>
   createObjCClassType(const std::string &mangledName) const {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
     auto objcClass = objc_getClass(mangledName.c_str());
     return BuiltType(
         swift_getObjCClassMetadata((const ClassMetadata *)objcClass));

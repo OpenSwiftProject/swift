@@ -168,6 +168,7 @@ config.swift_stdlib_use_relative_protocol_witness_tables = "@SWIFT_STDLIB_USE_RE
 config.swift_stdlib_use_use_fragile_resilient_protocol_witness_tables = "@SWIFT_STDLIB_USE_FRAGILE_RESILIENT_PROTOCOL_WITNESS_TABLES@" == "TRUE"
 config.swift_enable_dispatch = "@SWIFT_ENABLE_DISPATCH@" == "TRUE"
 config.swift_stdlib_enable_objc_interop = "@SWIFT_STDLIB_ENABLE_OBJC_INTEROP@" == "TRUE"
+config.swift_runtime_enable_gnustep_objc_interop = "@SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP@" in ("TRUE", "ON", "1")
 # Configured in DarwinSDKs.cmake
 config.freestanding_sdk_name = "@SWIFT_SDK_FREESTANDING_LIB_SUBDIR@"
 

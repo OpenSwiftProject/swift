@@ -17,6 +17,8 @@
 #ifndef SWIFT_RUNTIME_PRIVATE_H
 #define SWIFT_RUNTIME_PRIVATE_H
 
+#include "GNUstepObjC.h"
+
 #include <functional>
 
 #include "swift/Demangling/Demangler.h"
@@ -155,7 +157,9 @@ public:
 
   /// Is the given value an Objective-C tagged pointer?
   static inline bool isObjCTaggedPointer(const void *object) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_GNUSTEP_OBJC_INTEROP
+    return (reinterpret_cast<uintptr_t>(object) & OBJC_SMALL_OBJECT_MASK) != 0;
+#elif SWIFT_OBJC_INTEROP
     return (((uintptr_t) object) & heap_object_abi::ObjCReservedBitsMask);
 #else
     assert(!(((uintptr_t) object) & heap_object_abi::ObjCReservedBitsMask));

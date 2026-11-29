@@ -45,6 +45,8 @@ class ClassTypeInfo : public HeapTypeInfo<ClassTypeInfo> {
   ClassLayout generateLayout(IRGenModule &IGM, SILType classType,
                              bool forBackwardDeployment) const;
 
+  bool hasGNUstepObjCLayout(IRGenModule &IGM) const;
+
 public:
   ClassTypeInfo(llvm::PointerType *irType, Size size, SpareBitVector spareBits,
                 Alignment align, ClassDecl *theClass,
@@ -56,6 +58,18 @@ public:
   ReferenceCounting getReferenceCounting() const { return Refcount; }
 
   ClassDecl *getClass() const { return TheClass; }
+
+  unsigned getFixedExtraInhabitantCount(IRGenModule &IGM) const override;
+
+  APInt getFixedExtraInhabitantValue(IRGenModule &IGM, unsigned bits,
+                                   unsigned index) const override;
+
+  llvm::Value *getExtraInhabitantIndex(IRGenFunction &IGF, Address src,
+                                     SILType T, bool isOutlined) const override;
+
+  void storeExtraInhabitant(IRGenFunction &IGF, llvm::Value *index,
+                           Address dest, SILType T,
+                           bool isOutlined) const override;
 
   llvm::Type *getClassLayoutType() const { return classLayoutType; }
 

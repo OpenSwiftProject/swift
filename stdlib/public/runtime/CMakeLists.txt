@@ -55,6 +55,7 @@ set(swift_runtime_sources
     FoundationSupport.cpp
     FunctionReplacement.cpp
     GenericMetadataBuilder.cpp
+    GNUstepObjC.cpp
     Heap.cpp
     HeapObject.cpp
     ImageInspectionCommon.cpp

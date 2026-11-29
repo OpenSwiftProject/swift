@@ -678,7 +678,7 @@ void *swift_nonatomic_bridgeObjectRetain_n(void *value, int n);
 /************************ UNKNOWN REFERENCE-COUNTING *************************/
 /*****************************************************************************/
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
 
 /// Increment the strong retain count of an object which might not be a native
 /// Swift object.
@@ -735,7 +735,7 @@ void swift_nonatomic_bridgeObjectRelease(void *value);
 SWIFT_RUNTIME_EXPORT
 void swift_nonatomic_bridgeObjectRelease_n(void *value, int n);
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
 
 /// Decrement the strong retain count of an object which might not be a native
 /// Swift object.

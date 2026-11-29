@@ -30,6 +30,7 @@ add_library(swiftRuntime OBJECT
     FoundationSupport.cpp
     FunctionReplacement.cpp
     GenericMetadataBuilder.cpp
+    GNUstepObjC.cpp
     Heap.cpp
     HeapObject.cpp
     ImageInspectionCommon.cpp
