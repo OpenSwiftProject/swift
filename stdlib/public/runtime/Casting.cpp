@@ -19,6 +19,7 @@
 #include "../CompatibilityOverride/CompatibilityOverride.h"
 #include "ErrorObject.h"
 #include "ExistentialMetadataImpl.h"
+#include "GNUstepObjC.h"
 #include "Private.h"
 #include "SwiftHashableSupport.h"
 #include "swift/Basic/Lazy.h"
@@ -477,7 +478,7 @@ extern "C" const ClassDescriptor NOMINAL_TYPE_DESCR_SYM(s12__SwiftValueC);
 /// Dynamically cast a class instance to a Swift class type.
 static const void *swift_dynamicCastClassImpl(const void *object,
                                               const ClassMetadata *targetType) {
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   if (isObjCTaggedPointerOrNull(object) ||
       !gnustep::isNativeClass(_swift_getClassOfAllocated(object)))
     return nullptr;
@@ -885,7 +886,7 @@ swift_dynamicCastUnknownClassImpl(const void *object,
   }
 
   case MetadataKind::ObjCClassWrapper: {
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
     auto targetClassType
       = static_cast<const ObjCClassWrapperMetadata *>(targetType)->Class;
     return swift_dynamicCastObjCClass(
@@ -933,7 +934,7 @@ swift_dynamicCastUnknownClassUnconditionalImpl(const void *object,
   }
 
   case MetadataKind::ObjCClassWrapper: {
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
     auto targetClassType
       = static_cast<const ObjCClassWrapperMetadata *>(targetType)->Class;
     return swift_dynamicCastObjCClassUnconditional(
@@ -987,7 +988,7 @@ swift_dynamicCastMetatypeImpl(const Metadata *sourceType,
   if (sourceType == targetType)
     return origSourceType;
 
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   // Only wrappers denote GNUstep class objects. Native Swift metatypes must
   // never be passed to libobjc2 or interpreted using its superclass layout.
   if (isa<ObjCClassWrapperMetadata>(sourceType) ||
@@ -1087,7 +1088,7 @@ swift_dynamicCastMetatypeUnconditionalImpl(
     const Metadata *sourceType,
     const Metadata *targetType,
     const char *file, unsigned line, unsigned column) {
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   // Keep the native and existential-conformance paths below unchanged. Only
   // class-wrapper casts need libobjc2 instead of the native class layout.
   if (targetType->getKind() != MetadataKind::Existential &&
@@ -1754,7 +1755,7 @@ void _swift_setClassMetadata(const HeapMetadata *newClassMetadata,
 
 SWIFT_CC(swift) SWIFT_RUNTIME_STDLIB_INTERNAL
 const Metadata *swift::_swift_class_getSuperclass(const Metadata *theClass) {
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   if (auto wrapper = dyn_cast<ObjCClassWrapperMetadata>(theClass))
     return swift_getObjCClassMetadata(reinterpret_cast<const ClassMetadata *>(
         class_getSuperclass(gnustep::asClass(wrapper->Class))));
@@ -1802,7 +1803,7 @@ HeapObject *_swift_extractDynamicValue(OpaqueValue *value, const Metadata *self)
                           /*isExistentialMetatype*/ true);
 
   bool isDynamicClass = outType && outType != self && outType->isAnyClass();
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   // An opened existential can have the same imported static and dynamic type.
   // Return it here too: the native stdlib's unsafeBitCast fallback would use
   // Swift refcounts on an Objective-C object instead of libobjc2 ownership.

@@ -125,6 +125,11 @@ target_sources(swiftRuntime PRIVATE
 target_include_directories(swiftRuntime PRIVATE
   "${SwiftCore_SWIFTC_SOURCE_DIR}/include")
 
+if(SwiftCore_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  target_include_directories(swiftRuntime SYSTEM PRIVATE
+    "${SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR}")
+endif()
+
 if(SwiftCore_ENABLE_BACKTRACING)
   target_sources(swiftRuntime PRIVATE
     Backtrace.cpp

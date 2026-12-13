@@ -548,7 +548,7 @@ Class
 swift_getInitializedObjCClass(Class c);
 #endif
 
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 /// Fetch a uniqued type metadata for an ObjC class.
 SWIFT_RUNTIME_EXPORT
 const Metadata *
@@ -561,7 +561,7 @@ swift_getObjCClassFromMetadata(const Metadata *theClass);
 
 // Get the ObjC class object from class type metadata,
 // or nullptr if the type isn't an ObjC class.
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
 SWIFT_RUNTIME_EXPORT
 #endif
 const ClassMetadata *

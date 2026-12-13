@@ -921,7 +921,7 @@ auto call(OpaqueValue *passedValue, const Metadata *T, const Metadata *passedTyp
   };
   
   auto callClass = [&] {
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
     if (passedType == nullptr) {
       auto object = *reinterpret_cast<HeapObject *const *>(value);
       passedType = swift_getObjectType(object);

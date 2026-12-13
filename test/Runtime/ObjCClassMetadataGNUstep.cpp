@@ -1,7 +1,7 @@
 // RUN: %empty-directory(%t)
 // RUN: %target-build-swift %S/Inputs/GNUstepMetadataNative.swift -Xfrontend -disable-objc-interop -emit-library -o %t/libGNUstepMetadataNative.so
 // RUN: %target-build-swift %S/Inputs/GNUstepMetadataTagged.swift -Xfrontend -enable-objc-interop -Xfrontend -objc-runtime-vendor=gnustep -Xfrontend -disable-objc-attr-requires-foundation-module -I %S/Inputs/GNUstepMetadataClasses -L%gnustep-prefix/lib -emit-library -o %t/libGNUstepMetadataTagged.so
-// RUN: %target-clang -x c++ %s -std=c++17 -fobjc-runtime=gnustep-2.0 -DSWIFT_GNUSTEP_OBJC_INTEROP=1 -DSWIFT_OBJC_INTEROP=0 -I%swift_src_root/include -I%swift_obj_root/include -I%swift_src_root/stdlib/include -I%swift_src_root/stdlib/public/SwiftShims -I%gnustep-prefix/include -L%gnustep-prefix/lib -L%swift-lib-dir/swift/%target-sdk-name -L%swift-lib-dir/swift/%target-sdk-name/%target-arch -L%t -Wl,--export-dynamic -Wl,-rpath,%t -Wl,-rpath,%gnustep-prefix/lib -lGNUstepMetadataNative -lGNUstepMetadataTagged -lswiftCore -lobjc -lstdc++ -ldl -pthread -o %t/test
+// RUN: %target-clang -x c++ %s -std=c++17 -fobjc-runtime=gnustep-2.0 -DSWIFT_OBJC_RUNTIME_GNUSTEP=1 -DSWIFT_OBJC_INTEROP=0 -I%swift_src_root/include -I%swift_obj_root/include -I%swift_src_root/stdlib/include -I%swift_src_root/stdlib/public/SwiftShims -I%gnustep-prefix/include -L%gnustep-prefix/lib -L%swift-lib-dir/swift/%target-sdk-name -L%swift-lib-dir/swift/%target-sdk-name/%target-arch -L%t -Wl,--export-dynamic -Wl,-rpath,%t -Wl,-rpath,%gnustep-prefix/lib -lGNUstepMetadataNative -lGNUstepMetadataTagged -lswiftCore -lobjc -lstdc++ -ldl -pthread -o %t/test
 // RUN: %target-run %t/test
 // REQUIRES: executable_test, gnustep_runtime
 // UNSUPPORTED: use_os_stdlib, back_deployment_runtime

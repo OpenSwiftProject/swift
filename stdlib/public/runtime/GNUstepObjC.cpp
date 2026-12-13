@@ -11,13 +11,16 @@
 
 #include "GNUstepObjC.h"
 
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
 #include "Private.h"
 #include "swift/Runtime/Casting.h"
 #include "swift/Runtime/HeapObject.h"
 #include "swift/Runtime/Metadata.h"
 
 using namespace swift;
+
+static_assert(GNUstepSmallObjectMask == OBJC_SMALL_OBJECT_MASK,
+              "tagged-pointer mask does not match libobjc2");
 
 // libobjc2 does not provide Apple's optimized self entry point. A real message
 // send is required: +initialize and overridden -/+self must still run.

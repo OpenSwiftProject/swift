@@ -14,7 +14,7 @@
 
 #include "swift/Runtime/Config.h"
 
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
 #include "swift/ABI/Metadata.h"
 #include <objc/runtime.h>
 

@@ -73,7 +73,7 @@ swift_dynamicCastClassUnconditional(const void *object,
                                     const ClassMetadata *targetType,
                                     const char *file, unsigned line, unsigned column);
 
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 /// Checked Objective-C-style dynamic cast to a class type.
 ///
 /// \param object The object to cast, or nil.
@@ -182,7 +182,7 @@ const Metadata *
 swift_dynamicCastMetatypeUnconditional(const Metadata *sourceType,
                                        const Metadata *targetType,
                                        const char *file, unsigned line, unsigned column);
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 SWIFT_RUNTIME_EXPORT
 const ClassMetadata *
 swift_dynamicCastObjCClassMetatype(const ClassMetadata *sourceType,

@@ -304,11 +304,12 @@ set(GROUP_INFO_JSON_FILE ${CMAKE_CURRENT_SOURCE_DIR}/GroupInfo.json)
 set(swift_core_link_flags "${SWIFT_RUNTIME_SWIFT_LINK_FLAGS}")
 set(swift_core_framework_depends)
 set(swift_core_private_link_libraries)
-
-if(SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP)
-  list(APPEND swift_core_private_link_libraries "${SWIFT_GNUSTEP_OBJC_LIBRARY}")
-endif()
 set(swift_stdlib_compile_flags "${SWIFT_RUNTIME_SWIFT_COMPILE_FLAGS}")
+
+if(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR STREQUAL "gnustep" AND
+   NOT SWIFT_PRIMARY_VARIANT_SDK STREQUAL "LINUX")
+  message(FATAL_ERROR "SWIFT_STDLIB_OBJC_RUNTIME_VENDOR=gnustep is only supported for the Linux SDK")
+endif()
 
 if(SWIFT_PRIMARY_VARIANT_SDK STREQUAL "CYGWIN")
   # TODO(compnerd) cache this variable to permit re-configuration
@@ -320,6 +321,9 @@ elseif(SWIFT_PRIMARY_VARIANT_SDK STREQUAL "FREEBSD")
 elseif(SWIFT_PRIMARY_VARIANT_SDK STREQUAL "LINUX")
   if(SWIFT_BUILD_STATIC_STDLIB)
     list(APPEND swift_core_private_link_libraries)
+  endif()
+  if(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+    list(APPEND swift_core_private_link_libraries "${SWIFT_GNUSTEP_OBJC_LIBRARY}")
   endif()
 elseif(SWIFT_PRIMARY_VARIANT_SDK STREQUAL "WINDOWS")
   list(APPEND swift_core_private_link_libraries shell32;DbgHelp;Synchronization)

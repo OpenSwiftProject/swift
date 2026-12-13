@@ -386,10 +386,9 @@ function(_add_target_variant_c_compile_flags)
     list(APPEND result "-DSWIFT_OBJC_INTEROP=0")
   endif()
 
-  if(SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP AND
+  if(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR STREQUAL "gnustep" AND
      "${CFLAGS_SDK}" STREQUAL "LINUX")
-    list(APPEND result "-DSWIFT_GNUSTEP_OBJC_INTEROP=1"
-                       "-I${SWIFT_GNUSTEP_OBJC_INCLUDE_DIR}")
+    list(APPEND result "-DSWIFT_OBJC_RUNTIME_GNUSTEP=1")
   endif()
 
   if(SWIFT_STDLIB_COMPACT_ABSOLUTE_FUNCTION_POINTER)

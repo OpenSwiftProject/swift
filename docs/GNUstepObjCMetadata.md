@@ -11,16 +11,32 @@ For the legacy toolchain build, set:
 
 ```text
 SWIFT_STDLIB_ENABLE_OBJC_INTEROP=OFF
-SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP=ON
+SWIFT_STDLIB_OBJC_RUNTIME_VENDOR=gnustep
 CMAKE_PREFIX_PATH=/path/to/gnustep
 ```
 
 The standalone `Runtimes/Core` equivalent is
 `SwiftCore_ENABLE_OBJC_INTEROP=OFF` and
-`SwiftCore_ENABLE_GNUSTEP_OBJC_INTEROP=ON`. Both switches default to off on
-ordinary Linux builds. GNUstep support requires Linux and libobjc2 headers and
-libraries, including `objc/objc-arc.h`; `libswiftCore` acquires a dependency on
-libobjc2, but not on GNUstep Foundation.
+`SwiftCore_OBJC_RUNTIME_VENDOR=gnustep`. The vendor defaults to empty (no
+Objective-C runtime) on ordinary Linux builds. GNUstep support requires Linux
+and libobjc2 headers and libraries, including `objc/objc-arc.h`; `libswiftCore`
+acquires a dependency on libobjc2, but not on GNUstep Foundation. Instead of
+`CMAKE_PREFIX_PATH`, the locations can be given directly with
+`SWIFT_GNUSTEP_OBJC_INCLUDE_DIR` and `SWIFT_GNUSTEP_OBJC_LIBRARY`
+(`SwiftCore_GNUSTEP_OBJC_*` for the standalone build).
+
+The vendor option mirrors the compiler's `-objc-runtime-vendor`. In the runtime
+sources it defines `SWIFT_OBJC_RUNTIME_GNUSTEP`, from which
+`swift/Runtime/Config.h` derives:
+
+| Macro | Apple | GNUstep | None |
+| --- | --- | --- | --- |
+| `SWIFT_OBJC_INTEROP` (Swift classes are Objective-C classes) | 1 | 0 | 0 |
+| `SWIFT_OBJC_RUNTIME_GNUSTEP` (libobjc2-specific paths) | 0 | 1 | 0 |
+| `SWIFT_HAS_OBJC_RUNTIME` (Objective-C objects and classes can be imported) | 1 | 1 | 0 |
+
+Only the runtime target sees the libobjc2 headers. Other standard library
+targets receive the definition but no additional include directory.
 
 Compile clients with `-enable-objc-interop -objc-runtime-vendor=gnustep`.
 The compiler and runtime changes must ship together. Rebuild GNUstep clients:
@@ -85,6 +101,17 @@ Release `swift build`, `swift run`, and `swift test` for both the built-in
 fixture and real example. XCTest, Swift Testing, selector-only DSOs, and the
 manual shared-library runner passed. Full-source Docker CI and publication
 remain separate delivery gates; no released image is implied by these results.
+
+### Vendor option revalidation (2026-12-06)
+
+After the build switch became `SWIFT_STDLIB_OBJC_RUNTIME_VENDOR` /
+`SwiftCore_OBJC_RUNTIME_VENDOR`, the legacy `libswiftCore`, the standalone Core
+runtime, and the vendor-less standalone runtime objects were rebuilt on Linux
+AArch64. Both GNUstep libraries export the same dynamic symbols as their
+2026-10-07 counterparts. The six lit tests above and
+`test/Frontend/objc_runtime_vendor.swift` passed, as did the runtime test at
+`-O`, and the release smoke passed again for both packages. This is the same
+kind of local, incrementally assembled image; it is not a full-source CI run.
 
 ## Runtime compatibility audit
 

@@ -61,6 +61,7 @@ extern "C" void _objc_setClassCopyFixupHandler(void (* _Nonnull newFixupHandler)
 #include "ErrorObject.h"
 #include "ExistentialMetadataImpl.h"
 #include "GenericCacheEntry.h"
+#include "GNUstepObjC.h"
 #include "Private.h"
 #include "swift/Runtime/Debug.h"
 #include "llvm/ADT/DenseMap.h"
@@ -1003,10 +1004,10 @@ swift::swift_getSingletonMetadata(MetadataRequest request,
 /*** Objective-C class wrappers ********************************************/
 /***************************************************************************/
 
-#if SWIFT_OBJC_INTEROP || SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 
 namespace {
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   // GNUstep tagged objects may use low addresses that are extra inhabitants of
   // native Swift heap pointers. Only nil is spare in an imported class value.
   struct GNUstepObjCBox : RetainableBoxBase<GNUstepObjCBox, void *> {
@@ -1035,7 +1036,7 @@ namespace {
 
     ObjCClassCacheEntry(const ClassMetadata *theClass) {
       Data.setKind(MetadataKind::ObjCClassWrapper);
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
       Data.ValueWitnesses = &GNUstepObjCValueWitnesses;
       Data.Class = reinterpret_cast<
           const TargetClassMetadataObjCInterop<InProcess> *>(theClass);
@@ -1078,7 +1079,7 @@ swift::swift_getObjCClassMetadata(const ClassMetadata *theClass) {
     return nullptr;
 
   // If the class pointer is valid as metadata, no translation is required.
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   // Native Linux class metadata is not an Objective-C class. Do not read the
   // Darwin class data bits from a GNUstep class or silently accept Swift classes.
   if (gnustep::isNativeClass(theClass))
@@ -1104,7 +1105,7 @@ swift::swift_getObjCClassFromMetadata(const Metadata *theMetadata) {
     return reinterpret_cast<const ClassMetadata *>(wrapper->Class);
   }
 
-#if SWIFT_GNUSTEP_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
   swift::fatalError(0, "metadata does not represent a GNUstep class\n");
 #else
   // Otherwise, the input should already be a Swift class object.
@@ -1122,7 +1123,7 @@ swift::swift_getObjCClassFromMetadataConditional(const Metadata *theMetadata) {
     return nullptr;
 
   // If it's an ordinary class, return it.
-#if !SWIFT_GNUSTEP_OBJC_INTEROP
+#if !SWIFT_OBJC_RUNTIME_GNUSTEP
   if (auto theClass = dyn_cast<ClassMetadata>(theMetadata)) {
     return theClass;
   }

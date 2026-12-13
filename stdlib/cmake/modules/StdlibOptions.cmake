@@ -1,16 +1,19 @@
 include_guard(GLOBAL)
 
-option(SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP
-       "Support imported GNUstep ObjC classes using the native Linux Swift ABI"
-       OFF)
-if(SWIFT_RUNTIME_ENABLE_GNUSTEP_OBJC_INTEROP)
-  if(SWIFT_STDLIB_ENABLE_OBJC_INTEROP OR
-     NOT SWIFT_HOST_VARIANT_SDK STREQUAL "LINUX")
-    message(FATAL_ERROR "GNUstep imported-class support requires Linux and SWIFT_STDLIB_ENABLE_OBJC_INTEROP=OFF")
+set(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR "" CACHE STRING
+    "Objective-C runtime to import classes from without changing the Swift \
+class ABI. Empty selects none; 'gnustep' selects libobjc2 for the Linux SDK. \
+Apple's runtime is selected by SWIFT_STDLIB_ENABLE_OBJC_INTEROP instead.")
+set_property(CACHE SWIFT_STDLIB_OBJC_RUNTIME_VENDOR PROPERTY STRINGS "" gnustep)
+if(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  if(SWIFT_STDLIB_ENABLE_OBJC_INTEROP)
+    message(FATAL_ERROR "SWIFT_STDLIB_OBJC_RUNTIME_VENDOR=gnustep keeps the native Swift class ABI and requires SWIFT_STDLIB_ENABLE_OBJC_INTEROP=OFF")
   endif()
   find_path(SWIFT_GNUSTEP_OBJC_INCLUDE_DIR objc/objc-arc.h REQUIRED)
   find_library(SWIFT_GNUSTEP_OBJC_LIBRARY objc
     HINTS "${SWIFT_GNUSTEP_OBJC_INCLUDE_DIR}/../lib" REQUIRED)
+elseif(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR)
+  message(FATAL_ERROR "Unknown SWIFT_STDLIB_OBJC_RUNTIME_VENDOR '${SWIFT_STDLIB_OBJC_RUNTIME_VENDOR}'")
 endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/../../../cmake/modules/SwiftUtils.cmake)
