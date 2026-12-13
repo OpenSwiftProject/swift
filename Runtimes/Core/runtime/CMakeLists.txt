@@ -30,6 +30,7 @@ add_library(swiftRuntime OBJECT
     FoundationSupport.cpp
     FunctionReplacement.cpp
     GenericMetadataBuilder.cpp
+    GNUstepObjC.cpp
     Heap.cpp
     HeapObject.cpp
     ImageInspectionCommon.cpp
@@ -123,6 +124,11 @@ target_sources(swiftRuntime PRIVATE
 #        to avoid pulling in headers from the compiler.
 target_include_directories(swiftRuntime PRIVATE
   "${SwiftCore_SWIFTC_SOURCE_DIR}/include")
+
+if(SwiftCore_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  target_include_directories(swiftRuntime SYSTEM PRIVATE
+    "${SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR}")
+endif()
 
 if(SwiftCore_ENABLE_BACKTRACING)
   target_sources(swiftRuntime PRIVATE

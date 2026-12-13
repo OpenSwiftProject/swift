@@ -95,6 +95,21 @@ defaulted_option(SwiftCore_ENABLE_LIBRARY_EVOLUTION "Generate ABI resilient runt
 
 defaulted_option(SwiftCore_ENABLE_CRASH_REPORTER_CLIENT "Enable Apple CrashReporter integration")
 defaulted_option(SwiftCore_ENABLE_OBJC_INTEROP "Enable runtime ObjC interop")
+set(SwiftCore_OBJC_RUNTIME_VENDOR "" CACHE STRING
+  "Objective-C runtime to import classes from without changing the Swift class ABI: empty for none, or 'gnustep' for libobjc2 on Linux")
+set_property(CACHE SwiftCore_OBJC_RUNTIME_VENDOR PROPERTY STRINGS "" gnustep)
+if(SwiftCore_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  if(SwiftCore_ENABLE_OBJC_INTEROP OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "SwiftCore_OBJC_RUNTIME_VENDOR=gnustep requires Linux and SwiftCore_ENABLE_OBJC_INTEROP=OFF")
+  endif()
+  add_compile_definitions(
+    $<$<COMPILE_LANGUAGE:C,CXX>:SWIFT_OBJC_RUNTIME_GNUSTEP=1>)
+  find_path(SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR objc/objc-arc.h REQUIRED)
+  find_library(SwiftCore_GNUSTEP_OBJC_LIBRARY objc
+    HINTS "${SwiftCore_GNUSTEP_OBJC_INCLUDE_DIR}/../lib" REQUIRED)
+elseif(SwiftCore_OBJC_RUNTIME_VENDOR)
+  message(FATAL_ERROR "Unknown SwiftCore_OBJC_RUNTIME_VENDOR '${SwiftCore_OBJC_RUNTIME_VENDOR}'")
+endif()
 defaulted_option(SwiftCore_ENABLE_TYPE_PRINTING "Enable printing type names")
 defaulted_option(SwiftCore_ENABLE_VECTOR_TYPES "Enable vector support")
 defaulted_option(SwiftCore_ENABLE_REFLECTION "Enable runtime support for mirrors and reflection support")

@@ -97,6 +97,30 @@
 #endif
 #endif
 
+/// Is GNUstep's libobjc2 the Objective-C runtime that classes are imported
+/// from?
+///
+/// Selecting this vendor does not change the Swift class ABI. Apple's runtime
+/// is implied by SWIFT_OBJC_INTEROP, which also selects the Darwin-compatible
+/// Swift class layout and the Foundation-dependent runtime paths; GNUstep
+/// keeps the native Linux layout, so the two are mutually exclusive.
+#ifndef SWIFT_OBJC_RUNTIME_GNUSTEP
+#define SWIFT_OBJC_RUNTIME_GNUSTEP 0
+#endif
+#if SWIFT_OBJC_RUNTIME_GNUSTEP && (SWIFT_OBJC_INTEROP || !defined(__linux__))
+#error The GNUstep Objective-C runtime requires the native Linux Swift class ABI
+#endif
+
+/// Can Objective-C objects and classes reach the runtime, whichever vendor
+/// provides them?
+///
+/// Use this for code that only needs class wrapper metadata, unknown-object
+/// reference counting, or Objective-C class lookup and casts. Code that relies
+/// on Swift classes being Objective-C classes must keep using
+/// SWIFT_OBJC_INTEROP.
+#define SWIFT_HAS_OBJC_RUNTIME                                                 \
+  (SWIFT_OBJC_INTEROP || SWIFT_OBJC_RUNTIME_GNUSTEP)
+
 /// Does the current Swift platform allow information other than the
 /// class pointer to be stored in the isa field?  If so, when deriving
 /// the class pointer of an object, we must apply a

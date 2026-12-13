@@ -1,0 +1,4 @@
+module GNUstepMetadataClasses {
+  header "Classes.h"
+  export *
+}

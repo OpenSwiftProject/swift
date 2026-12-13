@@ -61,6 +61,7 @@ extern "C" void _objc_setClassCopyFixupHandler(void (* _Nonnull newFixupHandler)
 #include "ErrorObject.h"
 #include "ExistentialMetadataImpl.h"
 #include "GenericCacheEntry.h"
+#include "GNUstepObjC.h"
 #include "Private.h"
 #include "swift/Runtime/Debug.h"
 #include "llvm/ADT/DenseMap.h"
@@ -1003,17 +1004,46 @@ swift::swift_getSingletonMetadata(MetadataRequest request,
 /*** Objective-C class wrappers ********************************************/
 /***************************************************************************/
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 
 namespace {
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+  // GNUstep tagged objects may use low addresses that are extra inhabitants of
+  // native Swift heap pointers. Only nil is spare in an imported class value.
+  struct GNUstepObjCBox : RetainableBoxBase<GNUstepObjCBox, void *> {
+    static constexpr unsigned numExtraInhabitants = 1;
+    static void storeExtraInhabitantTag(void **dest, unsigned tag) {
+      assert(tag == 1);
+      *dest = nullptr;
+    }
+    static unsigned getExtraInhabitantTag(void *const *src) {
+      return *src == nullptr ? 1 : 0;
+    }
+    static void *retain(void *object) {
+      return objc_retain(static_cast<id>(object));
+    }
+    static void release(void *object) {
+      objc_release(static_cast<id>(object));
+    }
+  };
+  const ValueWitnessTable GNUstepObjCValueWitnesses =
+      ValueWitnessTableForBox<GNUstepObjCBox>::table;
+#endif
+
   class ObjCClassCacheEntry {
   public:
     FullMetadata<ObjCClassWrapperMetadata> Data;
 
     ObjCClassCacheEntry(const ClassMetadata *theClass) {
       Data.setKind(MetadataKind::ObjCClassWrapper);
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+      Data.ValueWitnesses = &GNUstepObjCValueWitnesses;
+      Data.Class = reinterpret_cast<
+          const TargetClassMetadataObjCInterop<InProcess> *>(theClass);
+#else
       Data.ValueWitnesses = &VALUE_WITNESS_SYM(BO);
       Data.Class = theClass;
+#endif
     }
 
     intptr_t getKeyIntValueForDump() {
@@ -1021,7 +1051,7 @@ namespace {
     }
 
     bool matchesKey(const ClassMetadata *theClass) const {
-      return theClass == Data.Class;
+      return reinterpret_cast<const void *>(theClass) == Data.Class;
     }
 
     friend llvm::hash_code hash_value(const ObjCClassCacheEntry &value) {
@@ -1049,9 +1079,16 @@ swift::swift_getObjCClassMetadata(const ClassMetadata *theClass) {
     return nullptr;
 
   // If the class pointer is valid as metadata, no translation is required.
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+  // Native Linux class metadata is not an Objective-C class. Do not read the
+  // Darwin class data bits from a GNUstep class or silently accept Swift classes.
+  if (gnustep::isNativeClass(theClass))
+    swift::fatalError(0, "native Swift class passed as a GNUstep class\n");
+#else
   if (theClass->isTypeMetadata()) {
     return theClass;
   }
+#endif
 
   return &ObjCClassWrappers.getOrInsert(theClass).first->Data;
 }
@@ -1065,13 +1102,17 @@ swift::swift_getObjCClassFromMetadata(const Metadata *theMetadata) {
 
   // Unwrap ObjC class wrappers.
   if (auto wrapper = dyn_cast<ObjCClassWrapperMetadata>(theMetadata)) {
-    return wrapper->Class;
+    return reinterpret_cast<const ClassMetadata *>(wrapper->Class);
   }
 
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+  swift::fatalError(0, "metadata does not represent a GNUstep class\n");
+#else
   // Otherwise, the input should already be a Swift class object.
   auto theClass = cast<ClassMetadata>(theMetadata);
   assert(theClass->isTypeMetadata());
   return theClass;
+#endif
 }
 
 const ClassMetadata *
@@ -1082,17 +1123,19 @@ swift::swift_getObjCClassFromMetadataConditional(const Metadata *theMetadata) {
     return nullptr;
 
   // If it's an ordinary class, return it.
+#if !SWIFT_OBJC_RUNTIME_GNUSTEP
   if (auto theClass = dyn_cast<ClassMetadata>(theMetadata)) {
     return theClass;
   }
+#endif
 
   // Unwrap ObjC class wrappers.
   if (auto wrapper = dyn_cast<ObjCClassWrapperMetadata>(theMetadata)) {
-    return wrapper->Class;
+    return reinterpret_cast<const ClassMetadata *>(wrapper->Class);
   }
 
   // Not an ObjC class after all.
-  return nil;
+  return nullptr;
 }
 
 #endif

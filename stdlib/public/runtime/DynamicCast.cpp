@@ -16,6 +16,7 @@
 
 #include "../CompatibilityOverride/CompatibilityOverride.h"
 #include "ErrorObject.h"
+#include "GNUstepObjC.h"
 #include "Private.h"
 #include "SwiftHashableSupport.h"
 #include "swift/ABI/MetadataValues.h"
@@ -573,7 +574,7 @@ tryCastToObjectiveCClass(
 {
   assert(srcType != destType);
   assert(destType->getKind() == MetadataKind::ObjCClassWrapper);
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
   auto destObjCType = cast<ObjCClassWrapperMetadata>(destType);
 
   switch (srcType->getKind()) {
@@ -592,7 +593,8 @@ tryCastToObjectiveCClass(
         return DynamicCastResult::Failure;
       }
     }
-    auto destObjCClass = destObjCType->Class;
+    auto destObjCClass =
+        reinterpret_cast<const ClassMetadata *>(destObjCType->Class);
     if (auto resultObject
         = swift_dynamicCastObjCClass(srcObject, destObjCClass)) {
       *reinterpret_cast<const void **>(destLocation) = resultObject;

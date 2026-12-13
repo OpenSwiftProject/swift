@@ -382,7 +382,7 @@ struct ObjCWeakRetainableBox :
 struct UnknownObjectRetainableBox
     : RetainableBoxBase<UnknownObjectRetainableBox, void *> {
   static void *retain(void *obj) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
     swift_unknownObjectRetain(obj);
     return obj;
 #else
@@ -396,7 +396,7 @@ struct UnknownObjectRetainableBox
   }
 
   static void release(void *obj) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
     swift_unknownObjectRelease(obj);
 #else
     if (isAtomic) {

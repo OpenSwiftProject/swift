@@ -55,6 +55,7 @@ set(swift_runtime_sources
     FoundationSupport.cpp
     FunctionReplacement.cpp
     GenericMetadataBuilder.cpp
+    GNUstepObjC.cpp
     Heap.cpp
     HeapObject.cpp
     ImageInspectionCommon.cpp
@@ -113,6 +114,11 @@ endif()
 set(swift_runtime_library_compile_flags ${swift_runtime_compile_flags})
 list(APPEND swift_runtime_library_compile_flags -DswiftCore_EXPORTS)
 list(APPEND swift_runtime_library_compile_flags -I${SWIFT_SOURCE_DIR}/stdlib/include/llvm/Support -I${SWIFT_SOURCE_DIR}/include)
+set(swift_runtime_linux_compile_flags)
+if(SWIFT_STDLIB_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  list(APPEND swift_runtime_linux_compile_flags
+       "-isystem${SWIFT_GNUSTEP_OBJC_INCLUDE_DIR}")
+endif()
 
 set(static_binary_lnk_file_list)
 
@@ -156,6 +162,7 @@ add_swift_target_library(swiftRuntimeCore OBJECT_LIBRARY
   C_COMPILE_FLAGS
     ${swift_runtime_library_compile_flags}
     ${swift_enable_backtracing}
+  C_COMPILE_FLAGS_LINUX ${swift_runtime_linux_compile_flags}
   LINK_FLAGS ${swift_runtime_linker_flags}
   SWIFT_COMPILE_FLAGS ${SWIFT_STANDARD_LIBRARY_SWIFT_FLAGS}
   INSTALL_IN_COMPONENT never_install)

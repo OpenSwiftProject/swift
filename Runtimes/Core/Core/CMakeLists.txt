@@ -329,6 +329,10 @@ endif()
 target_include_directories(swiftCore INTERFACE
   "$<$<COMPILE_LANGUAGE:Swift>:$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>$<INSTALL_INTERFACE:$<INSTALL_PREFIX>/${SwiftCore_INSTALL_SWIFTMODULEDIR}>>")
 
+if(SwiftCore_OBJC_RUNTIME_VENDOR STREQUAL "gnustep")
+  target_link_libraries(swiftCore PRIVATE "${SwiftCore_GNUSTEP_OBJC_LIBRARY}")
+endif()
+
 target_link_libraries(swiftCore
   PRIVATE
     swiftRuntime

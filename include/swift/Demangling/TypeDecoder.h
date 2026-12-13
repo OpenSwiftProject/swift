@@ -436,7 +436,7 @@ public:
   }
 };
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
 /// For a mangled node that refers to an Objective-C class or protocol,
 /// return the class or protocol name.
 static inline std::optional<StringRef>
@@ -678,7 +678,7 @@ protected:
                                forRequirement);
     case NodeKind::Class:
     {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
       if (auto mangledName = getObjCClassOrProtocolName(Node))
         return Builder.createObjCClassType(mangledName->str());
 #endif
@@ -721,7 +721,7 @@ protected:
           ChildNode->getNumChildren() > 0)
         ChildNode = ChildNode->getChild(0);
 
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_HAS_OBJC_RUNTIME
       if (auto mangledName = getObjCClassOrProtocolName(ChildNode))
         return Builder.createBoundGenericObjCClassType(mangledName->str(),
                                                        args);

@@ -2798,17 +2798,71 @@ llvm::Constant *irgen::emitObjCProtocolData(IRGenModule &IGM,
   return builder.emitProtocol();
 }
 
-const TypeInfo *
-TypeConverter::convertClassType(CanType type, ClassDecl *D) {
+bool ClassTypeInfo::hasGNUstepObjCLayout(IRGenModule &IGM) const {
+  return TheClass->hasClangNode() && Refcount == ReferenceCounting::ObjC &&
+         IGM.Context.LangOpts.ObjCRuntimeVendorKind ==
+             ObjCRuntimeVendor::GNUstep;
+}
+
+unsigned ClassTypeInfo::getFixedExtraInhabitantCount(IRGenModule &IGM) const {
+  // GNUstep tagged objects can occupy the low-address range used for native
+  // Swift extra inhabitants. Match the nil-only GNUstepObjCBox value witness
+  // in the runtime; otherwise concrete and generic nested Optionals disagree.
+  if (hasGNUstepObjCLayout(IGM))
+    return 1;
+  return HeapTypeInfo::getFixedExtraInhabitantCount(IGM);
+}
+
+APInt ClassTypeInfo::getFixedExtraInhabitantValue(IRGenModule &IGM,
+                                                unsigned bits,
+                                                unsigned index) const {
+  if (hasGNUstepObjCLayout(IGM)) {
+    assert(index == 0 &&
+           "GNUstep class references only have nil as an extra inhabitant");
+    return APInt(bits, 0);
+  }
+  return HeapTypeInfo::getFixedExtraInhabitantValue(IGM, bits, index);
+}
+
+llvm::Value *ClassTypeInfo::getExtraInhabitantIndex(IRGenFunction &IGF,
+                                                  Address src, SILType T,
+                                                  bool isOutlined) const {
+  if (!hasGNUstepObjCLayout(IGF.IGM))
+    return HeapTypeInfo::getExtraInhabitantIndex(IGF, src, T, isOutlined);
+
+  auto value = IGF.Builder.CreateLoad(
+      IGF.Builder.CreateElementBitCast(src, IGF.IGM.PtrTy));
+  return IGF.Builder.CreateSelect(
+      IGF.Builder.CreateIsNull(value),
+      llvm::ConstantInt::get(IGF.IGM.Int32Ty, 0),
+      llvm::ConstantInt::getSigned(IGF.IGM.Int32Ty, -1));
+}
+
+void ClassTypeInfo::storeExtraInhabitant(IRGenFunction &IGF, llvm::Value *index,
+                                        Address dest, SILType T,
+                                        bool isOutlined) const {
+  if (!hasGNUstepObjCLayout(IGF.IGM))
+    return HeapTypeInfo::storeExtraInhabitant(IGF, index, dest, T, isOutlined);
+
+  IGF.Builder.CreateStore(
+      llvm::ConstantPointerNull::get(IGF.IGM.PtrTy),
+      IGF.Builder.CreateElementBitCast(dest, IGF.IGM.PtrTy));
+}
+
+const TypeInfo *TypeConverter::convertClassType(CanType type, ClassDecl *D) {
   llvm::StructType *ST = IGM.createNominalType(type);
   ReferenceCounting refcount = type->getReferenceCounting();
-  
+
   SpareBitVector spareBits;
-  
+
   // Classes known to be implemented in Swift can be assumed not to have tagged
   // pointer representations, so we can use spare bits for enum layout with
   // them. We can't make that assumption about imported ObjC types.
-  if (D->hasClangNode() && IGM.TargetInfo.hasObjCTaggedPointers())
+  bool isGNUstepObjC = refcount == ReferenceCounting::ObjC &&
+                      IGM.Context.LangOpts.ObjCRuntimeVendorKind ==
+                          ObjCRuntimeVendor::GNUstep;
+  if (D->hasClangNode() &&
+      (IGM.TargetInfo.hasObjCTaggedPointers() || isGNUstepObjC))
     spareBits.appendClearBits(IGM.getPointerSize().getValueInBits());
   else
     spareBits = IGM.getHeapObjectSpareBits();

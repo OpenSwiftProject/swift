@@ -153,9 +153,18 @@ public:
     return (mask & (mask + 1)) == 0;
   }
 
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+  /// libobjc2's OBJC_SMALL_OBJECT_MASK. It is repeated here so that including
+  /// this header does not require the libobjc2 headers; GNUstepObjC.cpp checks
+  /// that the two agree.
+  constexpr uintptr_t GNUstepSmallObjectMask = sizeof(void *) == 4 ? 1 : 7;
+#endif
+
   /// Is the given value an Objective-C tagged pointer?
   static inline bool isObjCTaggedPointer(const void *object) {
-#if SWIFT_OBJC_INTEROP
+#if SWIFT_OBJC_RUNTIME_GNUSTEP
+    return (reinterpret_cast<uintptr_t>(object) & GNUstepSmallObjectMask) != 0;
+#elif SWIFT_OBJC_INTEROP
     return (((uintptr_t) object) & heap_object_abi::ObjCReservedBitsMask);
 #else
     assert(!(((uintptr_t) object) & heap_object_abi::ObjCReservedBitsMask));
